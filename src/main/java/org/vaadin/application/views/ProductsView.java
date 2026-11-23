@@ -1,26 +1,25 @@
 package org.vaadin.application.views;
 
-import java.lang.reflect.Array;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import org.vaadin.application.databaseCommands;
 import org.vaadin.application.layout.DashboardLayout;
-
-import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
 import com.vaadin.flow.component.grid.HeaderRow;
 import com.vaadin.flow.component.grid.contextmenu.GridContextMenu;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.provider.ListDataProvider;
 import com.vaadin.flow.data.value.ValueChangeMode;
@@ -37,9 +36,15 @@ public class ProductsView extends VerticalLayout  implements AfterNavigationObse
     private final databaseCommands dbCommands;
     private final Grid<String[]> grid = new Grid<>();
     private  ListDataProvider<String[]> dataProvider = new ListDataProvider<>(new ArrayList<>());
+
+    private int limit = 50;
+    private  int currPage = 1;
+    private int maxPage;
+
     
     public ProductsView(databaseCommands dbcommands) {
         this.dbCommands = dbcommands;
+        maxPage = (int)Math.ceilDiv(dbcommands.countProducts(), limit);
 
         setSizeFull();
         setPadding(true);
@@ -214,7 +219,56 @@ public class ProductsView extends VerticalLayout  implements AfterNavigationObse
         return matchesLocation && matchesProduct && matchesStatus && matchesDate && matchesCity;
     });
 
-        fullView.add(grid);
+    
+        //page swithcing info
+        Span pageData = new Span("Page " + currPage + " of " + maxPage);
+        
+        Select<Integer> wantedLimit = new Select<Integer>();
+        wantedLimit.setLabel("Items");
+        wantedLimit.setItems(5, 10, 25, 50, 100);
+        wantedLimit.setValue(50);
+        wantedLimit.setWidth("5rem");
+
+        wantedLimit.addValueChangeListener(event -> {
+            Integer selected = event.getValue();
+            if (selected != limit) {
+                limit = selected;
+                maxPage = (int)Math.ceilDiv(dbcommands.countProducts(), limit);
+                currPage = 1;
+                pageData.setText("Page " + currPage + " of " + maxPage);
+
+                //refreshes table
+                updateTable(0, limit);
+            }
+        });
+
+        Icon backArrow = VaadinIcon.ARROW_BACKWARD.create();
+        backArrow.setSize("1.5rem");
+        Button backPage = new Button(backArrow, e ->{
+            if( currPage > 1){
+                currPage --;
+                pageData.setText("Page " + currPage + " of " + maxPage);
+                updateTable((currPage - 1) * limit, limit);
+            }
+        });
+
+        Icon forwardArrow = VaadinIcon.ARROW_FORWARD.create();
+        forwardArrow.setSize("1.5rem");
+        Button forwardPage = new  Button(forwardArrow, e ->{
+            if( currPage < maxPage){
+                currPage ++;
+                pageData.setText("Page " + currPage + " of " + maxPage);
+                updateTable((currPage - 1) * limit, limit);
+            }
+        });
+        
+        HorizontalLayout pageInfo = new HorizontalLayout(wantedLimit, backPage, pageData, forwardPage);
+        pageInfo.setWidthFull();
+        pageInfo.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
+        pageInfo.setAlignItems(FlexComponent.Alignment.BASELINE);
+
+
+        fullView.add(grid, pageInfo);
         add(fullView);
     }
     
@@ -224,12 +278,18 @@ public class ProductsView extends VerticalLayout  implements AfterNavigationObse
     }
 
     private void refreshGridData() {
-    List<String[]> dbData = dbCommands.allProductInfo();
-    dataProvider.getItems().clear();
-    if (dbData != null) {
-        dataProvider.getItems().addAll(dbData);
+        List<String[]> dbData = dbCommands.allProductInfo(0, 50);
+        dataProvider.getItems().clear();
+        if (dbData != null) {
+            dataProvider.getItems().addAll(dbData);
+        }
+        dataProvider.refreshAll();
     }
-    dataProvider.refreshAll();
-}
+
+    private void updateTable(int newOff, int newLim){
+        dataProvider.getItems().clear();
+        dataProvider.getItems().addAll(dbCommands.allProductInfo(newOff, newLim));
+        dataProvider.refreshAll();
+    }
     
 }

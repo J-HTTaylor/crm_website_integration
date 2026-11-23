@@ -26,7 +26,6 @@ import com.vaadin.flow.router.Route;
 public class DashboardView extends VerticalLayout implements AfterNavigationObserver{
 
     private final databaseCommands dbCommands;
-    private final Grid<String[]> grid = new Grid<>();
     private  ListDataProvider<String[]> dataProvider = new ListDataProvider<>(new ArrayList<>());
     
     public DashboardView(databaseCommands dbcommands) {
@@ -298,7 +297,7 @@ public class DashboardView extends VerticalLayout implements AfterNavigationObse
 
     
     public void afterNavigation(AfterNavigationEvent event) {
-        List<String[]> dbData = dbCommands.allCollectionInfo();
+        List<String[]> dbData = dbCommands.allCollectionInfo(0, 5);
         dataProvider.getItems().clear();
         if (dbData != null) {
             dataProvider.getItems().addAll(dbData);

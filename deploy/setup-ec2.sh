@@ -114,7 +114,7 @@ FLUSH PRIVILEGES;"
 COUNTRY_FILE="deploy/mysql/countries.sql"
 if [ -f "$COUNTRY_FILE" ]; then
     echo "Importing countries from $COUNTRY_FILE..."
-    sudo mysql velorim_crm < "$COUNTRY_FILE"
+    mysql velorim_crm < "$COUNTRY_FILE"
     echo "Countries imported successfully!"
 else
     echo "Warning: $COUNTRY_FILE not found, skipping country import."
@@ -124,10 +124,18 @@ say "MySQL version: $(mysql --version)"
 SCHEMA_FILE="deploy/mysql/schema.sql"
 if [ -f "$SCHEMA_FILE" ]; then
     echo "Importing schema from $SCHEMA_FILE..."
-    sudo mysql velorim_crm < "$SCHEMA_FILE"
+    mysql velorim_crm < "$SCHEMA_FILE"
     echo "Schema imported successfully!"
 else
     echo "Warning: $SCHEMA_FILE not found, skipping schema import."
+fi
+EXAMPLE_FILE="deploy/mysql/exampleData.sql"
+if [ -f "$SCHEMA_FILE" ]; then
+    say "Importing example data from $EXAMPLE_FILE..."
+    mysql velorim_crm < "$EXAMPLE_FILE"
+    say "Example data imported successfully!"
+else
+    say "Warning: $EXAMPLE_FILE not found, skipping example data import."
 fi
 say "MySQL version: $(mysql --version)"
 # --- service account and directories ----------------------------------------

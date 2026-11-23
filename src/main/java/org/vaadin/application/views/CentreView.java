@@ -108,14 +108,14 @@ public class CentreView extends VerticalLayout {
 
         Button findButton = new Button("find your center", e ->{
             if(postcodeField.getValue().length() > 8 || postcodeField.getValue().length() < 6  ){
-                Notification emptyInput = Notification.show("Invalid postcode format used");
+                Notification.show("Invalid postcode format used");
             }
             else{
                 findPressed = true;
                 locationDet = dbCommands.totalActiveLocation(postcodeSelector(distance.getValue(), postcodeField.getValue()));
                 locationDet = refine(options.getValue(), locationDet);
                 if(locationDet.size() == 0){
-                    Notification emptyInput = Notification.show("No centers found within given restrictions");
+                    Notification.show("No centers found within given restrictions");
                     findPressed = false;
                     return;
                 }

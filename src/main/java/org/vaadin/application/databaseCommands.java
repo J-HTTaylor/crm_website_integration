@@ -19,7 +19,7 @@ public class databaseCommands{
     }
 
     public List<Integer> totalActiveLocation(String area) {
-        String sql = "SELECT id FROM centers WHERE status = 1 AND UPPER(TRIM(postcode)) LIKE ?";
+        String sql = "SELECT id FROM centers WHERE status = 1 AND UPPER(TRIM(postcode)) LIKE ? order by postcode ASC limit 5";
         return jdbc.queryForList(sql, Integer.class, area + "%");
     }
 
@@ -60,16 +60,26 @@ public class databaseCommands{
         return jdbc.queryForObject(sql, String.class);
     }
 
+    public int countAll(){
+        String sql = "SELECT count(id) FROM centers";
+        return jdbc.queryForObject(sql, int.class);
+    }
+
     public String productInfo(String product){
         String sql = "SELECT price FROM products WHERE name = ? ";
         return jdbc.queryForObject(sql, String.class, product);
 
     }
 
-    public List<String[]> allProductInfo(){
+    public int countProducts(){
+        String sql = "SELECT count(id) FROM products";
+        return jdbc.queryForObject(sql, int.class);
+    }
+
+    public List<String[]> allProductInfo(int offset, int limit){
         List<String[]> info = new ArrayList<>();
 
-        String sql = "SELECT p.name, p.price, p.SKU, COUNT(CASE WHEN c.completed = 1 THEN 1 END) AS completed_count, COUNT(CASE WHEN c.completed = 0 THEN 1 END) AS waiting_count FROM products p LEFT JOIN collections c ON p.id = c.product_id where p.active = 1 GROUP BY p.id, p.name, p.price, p.SKU ";
+        String sql = "SELECT p.name, p.price, p.SKU, COUNT(CASE WHEN c.completed = 1 THEN 1 END) AS completed_count, COUNT(CASE WHEN c.completed = 0 THEN 1 END) AS waiting_count FROM products p LEFT JOIN collections c ON p.id = c.product_id where p.active = 1 GROUP BY p.id, p.name, p.price, p.SKU  limit ? offset ?";
 
         jdbc.query(sql, rs -> {
             info.add(new String[]{
@@ -79,7 +89,7 @@ public class databaseCommands{
                 rs.getString("completed_count"),
                 rs.getString("waiting_count")
             });
-        });
+        }, limit, offset);
 
         return info;
     }
@@ -101,10 +111,10 @@ public class databaseCommands{
         return info;
     }
     
-    public List<String[]> allCentreInfo() {
+    public List<String[]> allCentreInfo(int offset, int limit) {
         List<String[]> info = new ArrayList<>();
 
-        String sql = "SELECT c.name, c.status, c.city, c.join_date, c.postcode,  c.email, GROUP_CONCAT(p.name SEPARATOR ', ') AS products FROM centers c LEFT JOIN center_products cp ON c.id = cp.center_id LEFT JOIN products p ON cp.product_id = p.id GROUP BY c.id";
+        String sql = "SELECT c.name, c.status, c.city, c.join_date, c.postcode,  c.email, GROUP_CONCAT(p.name SEPARATOR ', ') AS products FROM centers c LEFT JOIN center_products cp ON c.id = cp.center_id LEFT JOIN products p ON cp.product_id = p.id GROUP BY c.id limit ? offset ?";
 
         jdbc.query(sql, rs -> {
             String statusTrnas = switch (rs.getInt("status")){
@@ -122,15 +132,15 @@ public class databaseCommands{
                 rs.getString("products"),
                 rs.getString("email"),
             });
-        });
+        }, limit, offset);
 
         return info;
     }
 
-    public List<String[]> allCollectionInfo() {
+    public List<String[]> allCollectionInfo(int offset, int limit) {
         List<String[]> info = new ArrayList<>();
 
-        String sql = "SELECT c.product_id, ce.name AS center_name, c.due_date, c.completed, c.service FROM collections c LEFT JOIN centers ce ON c.assigned_to = ce.id";
+        String sql = "SELECT c.product_id, ce.name AS center_name, c.due_date, c.completed, c.service FROM collections c LEFT JOIN centers ce ON c.assigned_to = ce.id limit ? offset ?";
 
         jdbc.query(sql, rs -> {
             String statusTrnas = switch (rs.getInt("completed")){
@@ -153,9 +163,14 @@ public class databaseCommands{
                 statusTrnas,
                 rs.getString("service")
             });
-        });
+        }, limit, offset);
 
         return info;
+    }
+
+    public int countCollections(){
+        String sql = "SELECT count(id) FROM collections";
+        return jdbc.queryForObject(sql, int.class);
     }
 
     public void deleteProduct(String product){
@@ -204,7 +219,7 @@ public class databaseCommands{
     public String commonArea(){
         String sql = "SELECT city FROM centers GROUP BY city ORDER BY COUNT(*) DESC LIMIT 1";
     return jdbc.queryForObject(sql, String.class);
-}
+    }
 
     public String growth(){
         String sql = "SELECT ROUND(((SUM(CASE WHEN c.completed = 1 AND YEAR(c.due_date) = YEAR(CURRENT_DATE()) AND MONTH(c.due_date) = MONTH(CURRENT_DATE()) THEN 1 ELSE 0 END) - SUM(CASE WHEN c.completed = 1 AND YEAR(c.due_date) = YEAR(CURRENT_DATE() - INTERVAL 1 MONTH) AND MONTH(c.due_date) = MONTH(CURRENT_DATE() - INTERVAL 1 MONTH) THEN 1 ELSE 0 END)) / NULLIF(SUM(CASE WHEN c.completed = 1 AND YEAR(c.due_date) = YEAR(CURRENT_DATE() - INTERVAL 1 MONTH) AND MONTH(c.due_date) = MONTH(CURRENT_DATE() - INTERVAL 1 MONTH) THEN 1 ELSE 0 END), 0)) * 100, 1) FROM collections c";

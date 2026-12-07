@@ -35,38 +35,38 @@ public class DashboardView extends VerticalLayout implements AfterNavigationObse
     public DashboardView(databaseCommands dbcommands) {
         this.dbCommands = dbcommands;
         setSizeFull();
-        setPadding(true);
-        setSpacing(true);
+        setPadding(false);
+        setSpacing(false);
         addClassName("dashboard");
-        
-        
-        HorizontalLayout topView = new HorizontalLayout();
-        topView.setWidthFull();
-        topView.setHeight("60%");
-        topView.setSpacing(true);
-        
 
-        HorizontalLayout bottomView = new HorizontalLayout();
-        bottomView.setWidthFull();
-        bottomView.setHeight("40%");
-        bottomView.setSpacing(true);
+        //prevents page scroll
+        getStyle().set("box-sizing", "border-box").set("padding","1rem");
+        
+        
+        VerticalLayout leftView = new VerticalLayout();
+        leftView.setWidth("50%");
+        leftView.setHeightFull();
+        leftView.setPadding(false);
+        leftView.setSpacing(false);
+        leftView.getStyle().set("flex", "1 1 0").set("min-width", "0").set("min-height", "0").set("gap", "0.75rem");
 
-        VerticalLayout fullView = new VerticalLayout(topView, bottomView);
+
+        VerticalLayout rightView = new VerticalLayout();
+        rightView.setWidth("50%");
+        rightView.setHeightFull();
+        rightView.setPadding(false);
+        rightView.setSpacing(false);
+        rightView.getStyle().set("flex", "1 1 0").set("min-width", "0").set("min-height", "0").set("gap", "0.75rem");
+        
+        HorizontalLayout fullView = new HorizontalLayout(leftView, rightView);
         fullView.setSizeFull();
-        fullView.setSpacing(true);
         fullView.setPadding(false);
+        fullView.setSpacing(false);
+        fullView.getStyle().set("gap", "0.75rem").set("min-height", "0");
 
 
-        //topcard info
 
-        VerticalLayout leftTV = new VerticalLayout();
-        leftTV.setSizeFull();
-        leftTV.setPadding(false);
-
-        VerticalLayout rightTV = new VerticalLayout();
-        rightTV.setSizeFull();
-        rightTV.setPadding(false);
-
+        //left card info
         Card productsCollected = new Card();
         productsCollected.setTitle("products");
         productsCollected.setSizeFull();
@@ -125,7 +125,8 @@ public class DashboardView extends VerticalLayout implements AfterNavigationObse
 
         Card weightSaved = new Card();
         weightSaved.setTitle("weight Saved");
-        weightSaved.setSizeFull();
+        weightSaved.setWidthFull();
+        weightSaved.getStyle().set("flex", "1 1 0").set("min-height", "0");
 
         List<Integer[]> collections = dbcommands.collectedProductbreakdown();
 
@@ -157,23 +158,27 @@ public class DashboardView extends VerticalLayout implements AfterNavigationObse
         lionSvd.add(lionAmt);
 
         HorizontalLayout  allSvd = new HorizontalLayout(tyresSvd, tubesSvd, lionSvd);
-        allSvd.setSizeFull();
+        allSvd.setWidthFull();
         allSvd.setFlexGrow(1, tyresSvd, tubesSvd, lionSvd);
 
         weightSaved.add(allSvd);
 
         Card cost = new Card();
         cost.setTitle("cost");
-        cost.setSizeFull();
+        cost.setWidthFull();
+        cost.getStyle().set("--vaadin-card-padding", "0.65rem 1rem").set("--vaadin-card-gap", "0.4rem")
+        .set("flex", "1 1 0").set("min-height", "0");
 
         Card increase = new Card();
         increase.setTitle("Revenue");
+        increase.getStyle().set("padding", "1rem");
         H2 increaseAmt = new H2("£" + String.format("%.2f", totalRev));
         increaseAmt.getStyle().set("color", "green");
         increase.add(increaseAmt);
 
         Card deacrease = new Card();
         deacrease.setTitle("Expenses");
+        deacrease.getStyle().set("padding", "1rem");
         H2 deacreaseAmt = new H2("£" + String.format("%.2f", totalExpense));
         deacreaseAmt.getStyle().set("color", "red");
         deacrease.add(deacreaseAmt);
@@ -181,6 +186,7 @@ public class DashboardView extends VerticalLayout implements AfterNavigationObse
 
         Card total = new Card();
         total.setTitle("Net Change");
+        total.getStyle().set("padding", "1rem");
         if( netChange > 0){
             H2 totalAmt = new H2( "+ £" + String.format("%.2f", netChange));
             totalAmt.getStyle().set("color", "green");
@@ -196,40 +202,36 @@ public class DashboardView extends VerticalLayout implements AfterNavigationObse
             totalAmt.getStyle().set("color", "grey");
             total.add(totalAmt);
         }
-        
+
 
         HorizontalLayout  totalCost = new HorizontalLayout(increase, deacrease, total);
-        totalCost .setSizeFull();
+        totalCost .setWidthFull();
         totalCost .setFlexGrow(1, increase, deacrease, total);
         cost.add(totalCost);
 
-        leftTV.add(productsCollected);
-
-        rightTV.setFlexGrow(1, weightSaved);
-        rightTV.setFlexGrow(1, cost);
-
-        topView.add(leftTV, rightTV);
-        topView.setFlexGrow(1, leftTV);
-        topView.setFlexGrow(1, rightTV);
-
-        rightTV.add(weightSaved, cost);
-
-        //bottom view
         Card upcoming = new Card();
         upcoming.setTitle("Upcoming Deliveries");
         upcoming.setSizeFull();
 
         upcoming.add(upcomingTable());
 
+        leftView.add(productsCollected, upcoming);
+        leftView.setFlexGrow(2, productsCollected);
+        leftView.setFlexGrow(1, upcoming);
+
+
+        //right view
+
         Card money = new Card();
         money.setTitle("Monthly Finances");
-        money.setSizeFull();
+        money.setWidthFull();
 
         money.add(upcomingDebt());
 
-        bottomView.add(upcoming, money);
-        bottomView.setFlexGrow(1, upcoming);
-        bottomView.setFlexGrow(1, money);
+        rightView.add(weightSaved, cost, money);
+        rightView.setFlexGrow(1, weightSaved, cost);
+        rightView.setFlexGrow(0, money);
+
 
         add(fullView);
     }
@@ -250,7 +252,7 @@ public class DashboardView extends VerticalLayout implements AfterNavigationObse
 
         //futureDels.setAllRowsVisible(true);
         futureDels.setPageSize(3);
-        futureDels.setSizeFull();
+        futureDels.setHeight("136px");
         return futureDels;
     }
 
@@ -275,7 +277,7 @@ public class DashboardView extends VerticalLayout implements AfterNavigationObse
 
         //futureDels.setAllRowsVisible(true);
         futureDebt.setPageSize(3);
-        futureDebt.setSizeFull();
+        futureDebt.setHeight("138px");
         return futureDebt;
     }
 

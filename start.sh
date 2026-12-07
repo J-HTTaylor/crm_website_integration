@@ -117,7 +117,7 @@ fi
 if [ "$PRODUCTION_MODE" = true ]; then
     say "Building production frontend assets (this will take a moment)..."
     # This generates a compressed production bundle and turns off devmode checks
-    ./mvnw clean package -DskipTests -Pproduction
+    ./mvnw clean package -DskipTests
 else
     say "Installing dependencies and building development frontend assets..."
     ./mvnw dependency:resolve compile
@@ -198,7 +198,7 @@ else
 fi
 
 EXAMPLE_FILE="deploy/mysql/exampleData.sql"
-if [ -f "$SCHEMA_FILE" ]; then
+if [ -f "$EXAMPLE_FILE" ]; then
     say "Importing example data from $EXAMPLE_FILE..."
     mysql -u"${DB_VAADIN_USERNAME}" -p"${DB_VAADIN_PASSWORD}" "${DB_DATABASE}" < "$EXAMPLE_FILE"
     say "Example data imported successfully!"

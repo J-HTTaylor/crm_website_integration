@@ -28,8 +28,11 @@ import com.vaadin.flow.router.AfterNavigationObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
+import jakarta.annotation.security.PermitAll;
+
 @PageTitle("Products")
 @Route(value = "hub/Products", layout = DashboardLayout.class)
+@PermitAll
 
 public class ProductsView extends VerticalLayout  implements AfterNavigationObserver{
 

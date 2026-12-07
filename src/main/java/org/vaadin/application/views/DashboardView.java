@@ -19,10 +19,14 @@ import com.vaadin.flow.router.AfterNavigationObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
+import jakarta.annotation.security.PermitAll;
+
 
 
 @PageTitle("Dashboard")
 @Route(value = "dashboard", layout = DashboardLayout.class)
+@PermitAll
+
 public class DashboardView extends VerticalLayout implements AfterNavigationObserver{
 
     private final databaseCommands dbCommands;

@@ -241,4 +241,14 @@ public class databaseCommands{
 
         return info;
     }
+    public boolean userCheck(String username, String password) {
+        String sql = "SELECT COUNT(*) FROM users WHERE username = ? AND password = ?";
+        int count = jdbc.queryForObject(sql, Integer.class, username, password);
+        if (count > 0) {
+            return true;
+        } 
+        else {
+            return false;
+        }
+    }
 }

@@ -26,8 +26,11 @@ import com.vaadin.flow.router.AfterNavigationObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
+import jakarta.annotation.security.PermitAll;
+
 @PageTitle("Locations")
 @Route(value = "hub/Locations", layout = DashboardLayout.class)
+@PermitAll
 
 public class LocationsView extends VerticalLayout  implements AfterNavigationObserver{
     

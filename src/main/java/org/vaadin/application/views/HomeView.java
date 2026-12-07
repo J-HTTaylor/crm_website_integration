@@ -17,9 +17,12 @@ import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.auth.AnonymousAllowed;
 
 @PageTitle("Home")
 @Route(value = "", layout = MainLayout.class)
+@AnonymousAllowed 
+
 public class HomeView extends VerticalLayout {
     public HomeView() {
 
@@ -59,7 +62,7 @@ public class HomeView extends VerticalLayout {
         searchArea.add(distance, postcodeField, findButton);
         findCentre.add(journey, find, info, options, searchArea);
         
-        Image recycle = new Image("images/recycling.jpg", "reyclcing logo");
+        Image recycle = new Image("images/recycling.webp", "reyclcing logo");
         recycle.setWidth("50%");
         recycle.setHeight("40rem");
 

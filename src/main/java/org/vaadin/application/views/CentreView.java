@@ -29,10 +29,12 @@ import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.auth.AnonymousAllowed;
 
 
 @PageTitle("Centre")
 @Route(value = "centre", layout = MainLayout.class)
+@AnonymousAllowed 
     
 public class CentreView extends VerticalLayout {
     

@@ -25,11 +25,13 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.auth.AnonymousAllowed;
 
 
 
 @PageTitle("Contact")
 @Route(value = "contact", layout = MainLayout.class)
+@AnonymousAllowed 
 
 public class ContactView extends VerticalLayout {
     

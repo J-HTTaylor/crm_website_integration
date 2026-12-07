@@ -7,8 +7,12 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
+import jakarta.annotation.security.PermitAll;
+
 @PageTitle("Profile")
 @Route(value = "hub/Profile", layout = DashboardLayout.class)
+@PermitAll
+
 public class ProfileView extends VerticalLayout {
     public ProfileView() {
         setPadding(true);

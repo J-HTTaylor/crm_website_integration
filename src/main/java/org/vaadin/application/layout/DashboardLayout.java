@@ -9,6 +9,7 @@ import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
+import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -18,12 +19,19 @@ import com.vaadin.flow.component.sidenav.SideNav;
 import com.vaadin.flow.component.sidenav.SideNavItem;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
+import com.vaadin.flow.spring.security.AuthenticationContext;
 
+import jakarta.annotation.security.PermitAll;
+
+@PermitAll
 public class DashboardLayout extends AppLayout implements BeforeEnterObserver {
 
     private final Map<Button, Class<? extends Component>> navButtons = new HashMap<>();
+    private final AuthenticationContext authContext;
 
-    public DashboardLayout() {
+    public DashboardLayout(AuthenticationContext authContext) {
+        this.authContext = authContext;
+
         // Page alignment direction
         getElement().setAttribute("dir", "ltr");
         createHeader();
@@ -57,9 +65,30 @@ public class DashboardLayout extends AppLayout implements BeforeEnterObserver {
         header.setSpacing(true);
         header.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         header.setVerticalComponentAlignment(FlexComponent.Alignment.CENTER, logo, topNav);
+        
         header.expand(topNav);
 
-        addToNavbar(header);
+                //user login setion
+        HorizontalLayout userSection = new HorizontalLayout();
+        userSection.setAlignItems(FlexComponent.Alignment.START);
+        userSection.addClassName("userArea");
+
+        Avatar avatar = new Avatar();
+        Button loginButton;
+            if(authContext.isAuthenticated()){
+                loginButton = new Button("Logout", e -> authContext.logout());
+
+                //sets the avatar to show that they are logged in via displasying their username initial
+                String username = authContext.getAuthenticatedUser(String.class).get();
+                avatar = new Avatar(username);
+            }
+            else {
+                loginButton = new Button("Login", e -> UI.getCurrent().navigate(loginView.class));
+            }
+        userSection.add(avatar, loginButton);
+
+        // Add header bar to the navbar zone at the top
+        addToNavbar(header, userSection);
     }
 
     private Button createNavButton(String text, Class<? extends Component> viewClass) {

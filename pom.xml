@@ -112,13 +112,10 @@
             <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
         </dependency>
-        <!-- used for login later
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
-    -->
-        
     </dependencies>
 
     <build>
@@ -135,8 +132,37 @@
                 <executions>
                     <execution>
                         <goals>
+                            <goal>prepare-frontend</goal>
                             <goal>build-frontend</goal>
                         </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- mintify plugin-->
+            <plugin>
+                <groupId>com.samaxes.maven</groupId>
+                <artifactId>minify-maven-plugin</artifactId>
+                <version>1.7.6</version>
+                <executions>
+                    <execution>
+                        <id>default-minify</id>
+                        <phase>prepare-package</phase>
+                        <goals>
+                            <goal>minify</goal>
+                        </goals>
+                        <configuration>
+                            <charset>UTF-8</charset>
+                            <webappSourceDir>${project.basedir}/src/main/resources/META-INF/resources</webappSourceDir>
+                            <webappTargetDir>${project.build.outputDirectory}/META-INF/resources</webappTargetDir>
+                            <cssSourceDir>.</cssSourceDir>
+                            <cssSourceIncludes>
+                                <cssSourceInclude>**/*.css</cssSourceInclude>
+                            </cssSourceIncludes>
+                            <cssTargetDir>.</cssTargetDir>
+                            <skipMerge>true</skipMerge>
+                            <nosuffix>true</nosuffix>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>

@@ -25,8 +25,12 @@ import com.vaadin.flow.router.AfterNavigationObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
+import jakarta.annotation.security.PermitAll;
+
 @PageTitle("Deliveries & Collections")
 @Route(value = "hub/DeliveriesAndCollections", layout = DashboardLayout.class)
+@PermitAll
+
 public class CollectionsView extends VerticalLayout  implements AfterNavigationObserver{
 
     private final databaseCommands dbCommands;

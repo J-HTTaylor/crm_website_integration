@@ -8,22 +8,32 @@ import org.vaadin.application.views.CentreView;
 import org.vaadin.application.views.ContactView;
 import org.vaadin.application.views.DashboardView;
 import org.vaadin.application.views.HomeView;
+import org.vaadin.application.views.loginView;
 
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
+import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
+import com.vaadin.flow.server.auth.AnonymousAllowed;
+import com.vaadin.flow.spring.security.AuthenticationContext;
+
+@AnonymousAllowed 
 
 public class MainLayout extends AppLayout implements BeforeEnterObserver{
 
     private final Map<Button, Class<? extends Component>> navButtons = new HashMap<>();
+    
+    //login check setup
+    private final AuthenticationContext authContext;
 
-    public MainLayout() {
+    public MainLayout(AuthenticationContext authContext) {
+        this.authContext = authContext;
         createHeader();
         this.addClassName("main_layout");
     }
@@ -39,6 +49,7 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver{
             createNavButton("Contact us", ContactView.class),
             createNavButton("Dashboard", DashboardView.class)
         );
+        
         
         // Layout positioning and spacing settings
         topNav.setJustifyContentMode(FlexComponent.JustifyContentMode.START);
@@ -62,8 +73,27 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver{
         // Push menu items across top
         header.expand(topNav);
 
+        //user login setion
+        HorizontalLayout userSection = new HorizontalLayout();
+        userSection.setAlignItems(FlexComponent.Alignment.START);
+        userSection.addClassName("userArea");
+
+        Avatar avatar = new Avatar();
+        Button loginButton;
+            if(authContext.isAuthenticated()){
+                loginButton = new Button("Logout", e -> authContext.logout());
+
+                //sets the avatar to show that they are logged in via displasying their username initial
+                String username = authContext.getAuthenticatedUser(String.class).get();
+                avatar = new Avatar(username);
+            }
+            else {
+                loginButton = new Button("Login", e -> UI.getCurrent().navigate(loginView.class));
+            }
+        userSection.add(avatar, loginButton);
+
         // Add header bar to the navbar zone at the top
-        addToNavbar(header);
+        addToNavbar(header, userSection);
     }
 
     private Button createNavButton(String text, Class<? extends Component> viewClass) {

@@ -22,17 +22,14 @@ import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.server.auth.AnonymousAllowed;
 
 @PageTitle("About")
 @Route(value = "about", layout = MainLayout.class)
+@AnonymousAllowed 
 
 public class AboutView extends VerticalLayout {
-    private final databaseCommands dbCommands;
-
     public AboutView(databaseCommands dbcommands) {
-        this.dbCommands = dbcommands;
-    
-
         Card overview = new Card();
         overview.setWidthFull();
         overview.addClassName("about-card");
@@ -44,7 +41,7 @@ public class AboutView extends VerticalLayout {
         H2 emphasis = new H2("green");
         emphasis.getStyle().set("color", "#00e699").set("font-size", "3.5rem").set("text-align", "right").set("margin-right", "5rem");
 
-        Image recycling = new Image("images/bikeRide.jpg", "Recycling Image");
+        Image recycling = new Image("images/bikeRide.webp", "Recycling Image");
 
         //set image dimensions and make it circular
         recycling.setWidth("250px");
@@ -290,7 +287,7 @@ public class AboutView extends VerticalLayout {
 
         //history segment
         
-        Image waste = new Image("images/waste tyres.jpg", "waste tyres Image");
+        Image waste = new Image("images/waste tyres.webp", "waste tyres Image");
 
         //set image dimensions and make it circular
         waste.setWidth("95%");
@@ -339,14 +336,14 @@ public class AboutView extends VerticalLayout {
 
         role1.getStyle().set("font-size", "1.5rem").set("color", "#9CA3AF");
         role2.getStyle().set("font-size", "1.5rem").set("color", "#9CA3AF");
-        Image russHead = new Image("images/Russ-Head.jpg", "Russ headshot");
+        Image russHead = new Image("images/Russ-Head.webp", "Russ headshot");
 
         //set image dimensions and make it circular
         russHead.setWidth("250px");
         russHead.setHeight("250px");
         russHead.getStyle().set("border-radius", "50%").set("margin-left", "10rem");
 
-        Image richHead = new Image("images/Rich-Head.jpg", "Rich headshot");
+        Image richHead = new Image("images/Rich-Head.webp", "Rich headshot");
 
         //set image dimensions and make it circular
         richHead.setWidth("250px");
@@ -393,7 +390,7 @@ public class AboutView extends VerticalLayout {
 
         contactButton.getStyle().set("margin-right", "1rem").set("font-size", "1.2rem").set("padding", "2rem");
 
-        Image betterView = new Image("images/better-Horizon.jpg", "looking forward");
+        Image betterView = new Image("images/better-Horizon.webp", "looking forward");
 
         contactUs.setMedia(betterView);
 

@@ -48,6 +48,7 @@ public class loginView extends VerticalLayout implements BeforeEnterObserver {
         loginOverlay.setTitle(titleArea);
         loginOverlay.setDescription("Sign in to your account");
         loginOverlay.setOpened(true);
+        loginOverlay.setForgotPasswordButtonVisible(false);
     }
 
     public void beforeEnter(BeforeEnterEvent event) {

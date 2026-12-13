@@ -14,26 +14,33 @@ import org.vaadin.application.views.HomeView;
 import org.vaadin.application.views.loginView;
 
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.HasElement;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Footer;
 import com.vaadin.flow.component.html.Image;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEnterEvent;
 import com.vaadin.flow.router.BeforeEnterObserver;
+import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 
 @AnonymousAllowed 
 
-public class MainLayout extends AppLayout implements BeforeEnterObserver{
+public class MainLayout extends AppLayout implements BeforeEnterObserver {
     private Avatar avatar = new Avatar();
     private final databaseCommands dbCommands;
+    private final Div viewContainer = new Div();
 
     private final Map<Button, Class<? extends Component>> navButtons = new HashMap<>();
-    
+
     //login check setup
     private final AuthenticationContext authContext;
 
@@ -41,6 +48,8 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver{
         this.authContext = authContext;
         this.dbCommands = dbcommands;
         createHeader();
+        createFooterWrapper();
+
         this.addClassName("main_layout");
     }
 
@@ -49,14 +58,14 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver{
 
         // Links to other main pages (passing 2 arguments each)
         HorizontalLayout topNav = new HorizontalLayout(
-            createNavButton("Home", HomeView.class), 
+            createNavButton("Home", HomeView.class),
             createNavButton("Find your centre", CentreView.class),
             createNavButton("About us", AboutView.class),
             createNavButton("Contact us", ContactView.class),
             createNavButton("Dashboard", DashboardView.class)
         );
-        
-        
+
+
         // Layout positioning and spacing settings
         topNav.setJustifyContentMode(FlexComponent.JustifyContentMode.START);
         topNav.setSpacing(false); // Handled by CSS gap
@@ -71,11 +80,11 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver{
         header.setSpacing(true);
         header.setVerticalComponentAlignment(FlexComponent.Alignment.CENTER, logo, topNav);
         header.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
-        
+
         // Gap between logo and topNav
         header.getStyle().set("gap", "5rem");
         header.getStyle().set("padding-left", "4.75rem");
-            
+
         // Push menu items across top
         header.expand(topNav);
 
@@ -86,7 +95,7 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver{
 
         Avatar avatar = new Avatar();
         Button loginButton;
-            if(authContext.isAuthenticated()){
+            if (authContext.isAuthenticated()) {
                 loginButton = new Button("Logout", e -> authContext.logout());
 
                 //sets the avatar to show that they are logged in via displasying their username initial
@@ -95,7 +104,7 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver{
                         return details.getUsername();
                     }
                 return principal.toString();
-                
+
             }).orElse("");
                 avatar = createUserAvatar(authContext, dbCommands.getAvatar(username));
             }
@@ -108,13 +117,59 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver{
         addToNavbar(header, userSection);
     }
 
+    private void createFooterWrapper() {
+        Footer footer = new Footer();
+        footer.addClassName("app-footer");
+        footer.getStyle()
+                .set("margin-top", "auto")
+                .set("width", "100%")
+                .set("box-sizing", "border-box")
+                .set("padding", "1.25rem 4.75rem");
+
+        Span copy = new Span("© 2026 Velorim. All rights reserved.");
+        HorizontalLayout links = new HorizontalLayout(
+                new RouterLink("Home", HomeView.class),
+                new RouterLink("Find your centre", CentreView.class),
+                new RouterLink("About us", AboutView.class),
+                new RouterLink("Contact us", ContactView.class),
+                new RouterLink("Dashboard", DashboardView.class)
+        );
+        links.setSpacing(true);
+
+        HorizontalLayout bar = new HorizontalLayout(copy, links);
+        bar.setWidthFull();
+        bar.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
+        bar.setAlignItems(FlexComponent.Alignment.CENTER);
+
+        footer.add(bar);
+
+        VerticalLayout pageShell = new VerticalLayout(viewContainer, footer);
+        pageShell.setSizeFull();
+        pageShell.setPadding(false);
+        pageShell.setSpacing(false);
+        viewContainer.getStyle()
+                .set("flex", "1 0 auto")
+                .set("width", "100%")
+                .set("box-sizing", "border-box");
+
+        super.setContent(pageShell);
+    }
+
+    @Override
+    public void showRouterLayoutContent(HasElement content) {
+        viewContainer.removeAll();
+        if (content != null) {
+            viewContainer.getElement().appendChild(content.getElement());
+        }
+    }
+
     private Button createNavButton(String text, Class<? extends Component> viewClass) {
         Button btn = new Button(text, e -> UI.getCurrent().navigate(viewClass));
         btn.addClassName("pill-item");
 
         // Checks active page target against viewClass to highlight correct button
         boolean isActive = UI.getCurrent().getActiveRouterTargetsChain().stream().anyMatch(target -> target.getClass().equals(viewClass));
-        
+
         if (isActive) {
             btn.addClassName("active");
         }
@@ -126,7 +181,7 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver{
 
     public void beforeEnter(BeforeEnterEvent event) {
         String rawPath = event.getLocation().getPath();
-        
+
         // Use an effectively final variable for the path to satisfy Java's lambda rules
         final String currentPath = rawPath.isEmpty() ? "home" : rawPath;
 
@@ -166,7 +221,7 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver{
             return principal.toString();
         });
     }
-    
+
     //Helper methods used for profile view
     public static Avatar createUserAvatar(AuthenticationContext authContext, String url) {
         Avatar avatar = new Avatar();

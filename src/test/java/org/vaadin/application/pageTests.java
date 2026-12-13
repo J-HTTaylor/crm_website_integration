@@ -528,7 +528,7 @@ class pageTests extends SpringBrowserlessTest {
     }
 
     // ProductsView
-    @SuppressWarnings({ "unchecked", "null", "unlikely-arg-type" })
+    @SuppressWarnings({ "unchecked", "null" })
     @Test
     @WithMockUser(username = "Admin", roles = {"USER"})
     void productsViewTest() {

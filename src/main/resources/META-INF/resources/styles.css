@@ -294,6 +294,13 @@ div.contactus {
 .userArea{
   Padding: 3rem;
 }
-vaadin-login-overlay-wrapper::part(backdrop) {
+.app-footer {
+    background-color: #17a89e;
+    border-top: 1px solid var(--lumo-contrast-10pct);
+    color: var(--lumo-body-text);
+}
 
+.app-footer a {
+    color: var(--lumo-secondary-text-color);
+    text-decoration: none;
 }

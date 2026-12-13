@@ -2,7 +2,10 @@ package org.vaadin.application.layout;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
+import org.springframework.security.core.userdetails.UserDetails;
+import org.vaadin.application.databaseCommands;
 import org.vaadin.application.views.*;
 
 import com.vaadin.flow.component.Component;
@@ -28,9 +31,12 @@ public class DashboardLayout extends AppLayout implements BeforeEnterObserver {
 
     private final Map<Button, Class<? extends Component>> navButtons = new HashMap<>();
     private final AuthenticationContext authContext;
+    private final databaseCommands dbCommands;
+    private Avatar avatar = new Avatar();
 
-    public DashboardLayout(AuthenticationContext authContext) {
+    public DashboardLayout(AuthenticationContext authContext, databaseCommands dbcommands) {
         this.authContext = authContext;
+        this.dbCommands = dbcommands;
 
         // Page alignment direction
         getElement().setAttribute("dir", "ltr");
@@ -55,7 +61,7 @@ public class DashboardLayout extends AppLayout implements BeforeEnterObserver {
         topNav.setJustifyContentMode(FlexComponent.JustifyContentMode.START);
         topNav.setSpacing(false);
         topNav.setAlignItems(FlexComponent.Alignment.CENTER);
-        
+
         // Add your pill wrapper class if you use one here too
         topNav.addClassName("segmented-pill-nav");
 
@@ -65,22 +71,27 @@ public class DashboardLayout extends AppLayout implements BeforeEnterObserver {
         header.setSpacing(true);
         header.setDefaultVerticalComponentAlignment(FlexComponent.Alignment.CENTER);
         header.setVerticalComponentAlignment(FlexComponent.Alignment.CENTER, logo, topNav);
-        
+
         header.expand(topNav);
 
-                //user login setion
+        //user login setion
         HorizontalLayout userSection = new HorizontalLayout();
         userSection.setAlignItems(FlexComponent.Alignment.START);
         userSection.addClassName("userArea");
 
-        Avatar avatar = new Avatar();
         Button loginButton;
             if(authContext.isAuthenticated()){
                 loginButton = new Button("Logout", e -> authContext.logout());
 
                 //sets the avatar to show that they are logged in via displasying their username initial
-                String username = authContext.getAuthenticatedUser(String.class).get();
-                avatar = new Avatar(username);
+                String username = authContext.getAuthenticatedUser(Object.class).map(principal -> {
+                    if (principal instanceof UserDetails details) {
+                        return details.getUsername();
+                    }
+                return principal.toString();
+                
+            }).orElse("");
+                avatar = createUserAvatar(authContext, dbCommands.getAvatar(username));
             }
             else {
                 loginButton = new Button("Login", e -> UI.getCurrent().navigate(loginView.class));
@@ -97,13 +108,13 @@ public class DashboardLayout extends AppLayout implements BeforeEnterObserver {
 
         // Checks active page target against viewClass to highlight correct button
         boolean isActive = UI.getCurrent().getActiveRouterTargetsChain().stream().anyMatch(target -> target.getClass().equals(viewClass));
-        
+
         if (isActive) {
             btn.addClassName("active");
         }
 
         navButtons.put(btn, viewClass);
-        
+
         return btn;
     }
 
@@ -115,8 +126,9 @@ public class DashboardLayout extends AppLayout implements BeforeEnterObserver {
         SideNavItem locations = new SideNavItem("Locations", LocationsView.class, VaadinIcon.MAP_MARKER.create());
         SideNavItem products = new SideNavItem("Products", ProductsView.class, VaadinIcon.TAGS.create());
         SideNavItem collections = new SideNavItem("Deliveries & collections", CollectionsView.class, VaadinIcon.TRUCK.create());
-        
-        nav.addItem(overview, locations, products, collections);
+        SideNavItem profile = new SideNavItem("Profile", ProfileView.class, VaadinIcon.USERS.create());
+
+        nav.addItem(overview, locations, products, collections, profile);
         addToDrawer(nav);
     }
 
@@ -129,13 +141,14 @@ public class DashboardLayout extends AppLayout implements BeforeEnterObserver {
             // 1. Normal behavior for public pages (Home, Centre, About, Contact)
             if (viewClass.equals(targetView)) {
                 isActive = true;
-            } 
+            }
             // 2. HARD SET: If the user is on ANY dashboard sub-page, always light up the Dashboard button
             else if (btn.getText().equals("Dashboard") && (
                     targetView.equals(DashboardView.class) ||
                     targetView.equals(LocationsView.class) ||
                     targetView.equals(ProductsView.class) ||
-                    targetView.equals(CollectionsView.class))) {
+                    targetView.equals(CollectionsView.class) ||
+                    targetView.equals(ProfileView.class))) {
                 isActive = true;
             }
 
@@ -145,5 +158,54 @@ public class DashboardLayout extends AppLayout implements BeforeEnterObserver {
                 btn.removeClassName("active");
             }
         });
+    }
+
+    private static Optional<String> getAuthenticatedUsername(AuthenticationContext authContext) {
+        return Optional.ofNullable(authContext).flatMap(ctx -> ctx.getAuthenticatedUser(Object.class)).map(principal -> {
+            if (principal instanceof UserDetails details) {
+                return details.getUsername();
+            }
+            return principal.toString();
+        });
+    }
+    
+    //Helper methods used for profile view
+    public static Avatar createUserAvatar(AuthenticationContext authContext, String url) {
+        Avatar avatar = new Avatar();
+
+        if (authContext.isAuthenticated()) {
+            if (url == null || url.isBlank()) {
+                getAuthenticatedUsername(authContext).ifPresent(name -> avatar.setName(name));
+            } else {
+                avatar.setImage(url);
+            }
+        }
+        return avatar;
+    }
+
+    public static Avatar createUserAvatarLARGE(AuthenticationContext authContext, String url) {
+        Avatar avatar = new Avatar();
+        avatar.setWidth("100px");
+        avatar.setHeight("100px");
+
+        if (authContext.isAuthenticated()) {
+            if (url == null || url.isBlank()) {
+                getAuthenticatedUsername(authContext).ifPresent(name -> avatar.setName(name));
+            } else {
+                avatar.setImage(url);
+            }
+        }
+        return avatar;
+    }
+
+    public void updateUserAvatar(String url) {
+        if (authContext.isAuthenticated()) {
+            if (url == null || url.isBlank()) {
+                this.avatar.setImage((String) null);
+                getAuthenticatedUsername(authContext).ifPresent(name -> this.avatar.setName(name));
+            } else {
+                this.avatar.setImage(url);
+            }
+        }
     }
 }

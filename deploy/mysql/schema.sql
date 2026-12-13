@@ -16,6 +16,7 @@ CREATE TABLE `users` (
   `email` varchar(254) NOT NULL,
   `admin` tinyint(1) NOT NULL DEFAULT '0',
   `avatar` varchar(200) DEFAULT NULL,
+  `active` tinyint(1) NOT NULL DEFAULT '1',
   PRIMARY KEY (`id`),
   UNIQUE (`username`)
 );

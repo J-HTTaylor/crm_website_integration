@@ -290,7 +290,7 @@ public class CentreView extends VerticalLayout {
         add(centreMain);
     }
 
-    //TODO in cp 5 add checks and real world pulls
+
     public Card updateCard(List<String> cardinfo){
         Card updatedCard = new Card();
         updatedCard.setWidth("60%");

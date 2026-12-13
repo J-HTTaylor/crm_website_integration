@@ -242,7 +242,7 @@ public class databaseCommands{
         return info;
     }
     public boolean userCheck(String username, String password) {
-        String sql = "SELECT COUNT(*) FROM users WHERE username = ? AND password = ?";
+        String sql = "SELECT COUNT(*) FROM users WHERE username = ? AND password = ? AND active = 1";
         int count = jdbc.queryForObject(sql, Integer.class, username, password);
         if (count > 0) {
             return true;
@@ -250,5 +250,45 @@ public class databaseCommands{
         else {
             return false;
         }
+    }
+
+    public String getEmail(String username){
+        String sql = " SELECT email from users where username = ?";
+        return jdbc.queryForObject(sql, String.class, username);
+    }
+
+    public void updateEmail(String username, String newEmail){
+        String sql = " UPDATE users SET email = ?  where username = ?";
+        jdbc.update(sql, newEmail, username);
+    }
+
+    public void updateUsername(String username, String newName){
+        String sql = " UPDATE users SET username = ?  where username = ?";
+        jdbc.update(sql, newName, username);
+    }
+
+    public void deleteAcc(String name){
+        String sql = "UPDATE users SET active = 0 where username = ?";
+        jdbc.update(sql,name);
+    }
+
+    public void updatePass(String name, String newPass){
+        String sql = "UPDATE users SET password = ? where username = ?";
+        jdbc.update(sql, newPass, name);
+    }
+
+    public void updateAvatar(String name, String newAvatar){
+        String sql = "UPDATE users SET avatar = ? where username = ?";
+        jdbc.update(sql, newAvatar, name);
+    }
+
+    public void deleteAvatar(String name){
+        String sql = "UPDATE users SET avatar = NULL where username = ?";
+        jdbc.update(sql, name);
+    }
+    
+    public String getAvatar(String username){
+        String sql = " SELECT avatar from users where username = ?";
+        return jdbc.queryForObject(sql, String.class, username);
     }
 }

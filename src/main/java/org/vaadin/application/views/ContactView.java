@@ -82,47 +82,52 @@ public class ContactView extends VerticalLayout {
     //submites the message to the team and an automated resposne
         Button submitButton = new Button("Send a Message", e -> {
 
-        String subject = contactType.getValue();
-        String responseSubject = "Velorim Team Message recieved";
-        String body = "Name: ";
-        String responseBody = "Dear, \n";
-        String from = firstName.getValue() + " " + lastName.getValue()  + "\n";
-        String emailReplay = "Email: " + email.getValue() + "\n";
+            if(firstName.getValue().equals("") || lastName.getValue().equals("") || email.getValue().equals("")){
+                Notification.show("Only Phone number or feedback may be left empty");
+            }
+            else{
+                String subject = contactType.getValue();
+                String responseSubject = "Velorim Team Message recieved";
+                String body = "Name: ";
+                String responseBody = "Dear, \n";
+                String from = firstName.getValue() + " " + lastName.getValue()  + "\n";
+                String emailReplay = "Email: " + email.getValue() + "\n";
 
-        //checks for extra info
-        if(!(phoneField.getValue().equals(""))){
-            emailReplay += "Phone: " + phoneField.getValue() + "\n";
-        }
+                //checks for extra info
+                if(!(phoneField.getValue().equals(""))){
+                    emailReplay += "Phone: " + phoneField.getValue() + "\n";
+                }
 
-        String messageBody = "Message: " + textArea.getValue();
-        String signOff = "Thank you for your message we will respond to you shortly. \n Sincerly, \nThe Velorim Team";
+                String messageBody = "Message: " + textArea.getValue();
+                String signOff = "Thank you for your message we will respond to you shortly. \n Sincerly, \nThe Velorim Team";
 
-        body += from + emailReplay + messageBody;
-        responseBody += from + signOff;
+                body += from + emailReplay + messageBody;
+                responseBody += from + signOff;
 
-        try {
-            
-            SimpleMailMessage teamMessage = new SimpleMailMessage();
-            teamMessage.setFrom(teamEmail);
-            teamMessage.setTo(teamEmail);
-            teamMessage.setSubject(subject);
-            teamMessage.setText(body);
-            teamMessage.setReplyTo(email.getValue());
-            mailSender.send(teamMessage);
+                try {
+                    
+                    SimpleMailMessage teamMessage = new SimpleMailMessage();
+                    teamMessage.setFrom(teamEmail);
+                    teamMessage.setTo(teamEmail);
+                    teamMessage.setSubject(subject);
+                    teamMessage.setText(body);
+                    teamMessage.setReplyTo(email.getValue());
+                    mailSender.send(teamMessage);
 
-            SimpleMailMessage autoResponse = new SimpleMailMessage();
-            autoResponse.setFrom(teamEmail);
-            autoResponse.setTo(email.getValue());
-            autoResponse.setSubject(responseSubject);
-            autoResponse.setText(responseBody);
-            mailSender.send(autoResponse);
+                    SimpleMailMessage autoResponse = new SimpleMailMessage();
+                    autoResponse.setFrom(teamEmail);
+                    autoResponse.setTo(email.getValue());
+                    autoResponse.setSubject(responseSubject);
+                    autoResponse.setText(responseBody);
+                    mailSender.send(autoResponse);
 
-            Notification.show("Message sent successfully!");
-            
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            Notification.show("Failed to send message.");
-        }
+                    Notification.show("Message sent successfully!");
+                    
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                    Notification.show("Failed to send message.");
+                }
+            }
     });
         submitButton.addClassName("pill-item");
         submitButton.getStyle().set("font-size", "2rem").set("padding", "15px 30px 15px 30px");

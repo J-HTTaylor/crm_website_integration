@@ -216,7 +216,7 @@ public class ProductsView extends VerticalLayout  implements AfterNavigationObse
         boolean matchesProduct = row[1] != null && row[1].toLowerCase().contains(productFilter);
         boolean matchesStatus = row[2] != null && row[2].toLowerCase().contains(statusFilter);
         boolean matchesDate = row[3] != null && row[3].toLowerCase().contains(dateFilter);
-        boolean matchesCity = row[4] != null && row[3].toLowerCase().contains(cityFilter);
+        boolean matchesCity = row[4] != null && row[4].toLowerCase().contains(cityFilter);
 
 
         return matchesLocation && matchesProduct && matchesStatus && matchesDate && matchesCity;

@@ -52,14 +52,14 @@ public class loginView extends VerticalLayout implements BeforeEnterObserver {
     }
 
     public void beforeEnter(BeforeEnterEvent event) {
-    boolean hasLoginError = event.getLocation()
-        .getQueryParameters()
-        .getParameters()
-        .containsKey("error");
+        boolean hasLoginError = event.getLocation()
+            .getQueryParameters()
+            .getParameters()
+            .containsKey("error");
 
-    if (hasLoginError) {
-        loginOverlay.setError(true);
-        loginOverlay.setOpened(true);
+        if (hasLoginError) {
+            loginOverlay.setError(true);
+            loginOverlay.setOpened(true);
+        }
     }
-}
 }

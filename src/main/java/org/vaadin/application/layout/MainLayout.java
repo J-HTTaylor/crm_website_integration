@@ -2,7 +2,10 @@ package org.vaadin.application.layout;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
+import org.springframework.security.core.userdetails.UserDetails;
+import org.vaadin.application.databaseCommands;
 import org.vaadin.application.views.AboutView;
 import org.vaadin.application.views.CentreView;
 import org.vaadin.application.views.ContactView;
@@ -26,14 +29,17 @@ import com.vaadin.flow.spring.security.AuthenticationContext;
 @AnonymousAllowed 
 
 public class MainLayout extends AppLayout implements BeforeEnterObserver{
+    private Avatar avatar = new Avatar();
+    private final databaseCommands dbCommands;
 
     private final Map<Button, Class<? extends Component>> navButtons = new HashMap<>();
     
     //login check setup
     private final AuthenticationContext authContext;
 
-    public MainLayout(AuthenticationContext authContext) {
+    public MainLayout(AuthenticationContext authContext, databaseCommands dbcommands) {
         this.authContext = authContext;
+        this.dbCommands = dbcommands;
         createHeader();
         this.addClassName("main_layout");
     }
@@ -84,8 +90,14 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver{
                 loginButton = new Button("Logout", e -> authContext.logout());
 
                 //sets the avatar to show that they are logged in via displasying their username initial
-                String username = authContext.getAuthenticatedUser(String.class).get();
-                avatar = new Avatar(username);
+                String username = authContext.getAuthenticatedUser(Object.class).map(principal -> {
+                    if (principal instanceof UserDetails details) {
+                        return details.getUsername();
+                    }
+                return principal.toString();
+                
+            }).orElse("");
+                avatar = createUserAvatar(authContext, dbCommands.getAvatar(username));
             }
             else {
                 loginButton = new Button("Login", e -> UI.getCurrent().navigate(loginView.class));
@@ -144,5 +156,54 @@ public class MainLayout extends AppLayout implements BeforeEnterObserver{
                 btn.removeClassName("active");
             }
         });
+    }
+
+    private static Optional<String> getAuthenticatedUsername(AuthenticationContext authContext) {
+        return Optional.ofNullable(authContext).flatMap(ctx -> ctx.getAuthenticatedUser(Object.class)).map(principal -> {
+            if (principal instanceof UserDetails details) {
+                return details.getUsername();
+            }
+            return principal.toString();
+        });
+    }
+    
+    //Helper methods used for profile view
+    public static Avatar createUserAvatar(AuthenticationContext authContext, String url) {
+        Avatar avatar = new Avatar();
+
+        if (authContext.isAuthenticated()) {
+            if (url == null || url.isBlank()) {
+                getAuthenticatedUsername(authContext).ifPresent(name -> avatar.setName(name));
+            } else {
+                avatar.setImage(url);
+            }
+        }
+        return avatar;
+    }
+
+    public static Avatar createUserAvatarLARGE(AuthenticationContext authContext, String url) {
+        Avatar avatar = new Avatar();
+        avatar.setWidth("100px");
+        avatar.setHeight("100px");
+
+        if (authContext.isAuthenticated()) {
+            if (url == null || url.isBlank()) {
+                getAuthenticatedUsername(authContext).ifPresent(name -> avatar.setName(name));
+            } else {
+                avatar.setImage(url);
+            }
+        }
+        return avatar;
+    }
+
+    public void updateUserAvatar(String url) {
+        if (authContext.isAuthenticated()) {
+            if (url == null || url.isBlank()) {
+                this.avatar.setImage((String) null);
+                getAuthenticatedUsername(authContext).ifPresent(name -> this.avatar.setName(name));
+            } else {
+                this.avatar.setImage(url);
+            }
+        }
     }
 }

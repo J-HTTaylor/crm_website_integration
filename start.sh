@@ -10,6 +10,7 @@
 #   ./start.sh --port 4000  listen somewhere other than port 8080
 #   ./start.sh --help     show this message
 #   ./start.sh --dev    switches the production mode to dev mode
+#   ./start.sh --test switches to a test run
 #
 # This is for development. On a server, systemd starts the app instead.
 #
@@ -21,6 +22,7 @@ set -euo pipefail
 REQUIRED_JAVA_MAJOR=21
 PORT_OVERRIDE=""
 PRODUCTION_MODE=true #needed to bypass paywall requirements
+TEST_RUN=false #test run flag
 # --- helpers ----------------------------------------------------------------
 
 say() {
@@ -55,6 +57,10 @@ while [ $# -gt 0 ]; do
             ;;
         -h|--help)
             usage
+            ;;
+        --test|--t)
+            TEST_RUN=true
+            shift
             ;;
         *)
             die "unknown option '$1' (try --help)"
@@ -213,12 +219,16 @@ say "MySQL version: $(mysql --version)"
 
 PORT_IN_USE="${PORT_OVERRIDE:-8080}"
 
-if [ "$PRODUCTION_MODE" = true ]; then
+
+if [ "$TEST_RUN" = true ]; then
+    say "Running test files -- press Ctrl+C to stop"
+    exec ./mvnw test
+elif [ "$PRODUCTION_MODE" = true ]; then
     say "Starting Vaadin app in PRODUCTION MODE on http://localhost:${PORT_IN_USE} -- press Ctrl+C to stop"
-    
+
     # Locate the compiled standalone jar created by step 2
-    TARGET_JAR=$(ls target/*.jar | head -n 1)
-    
+    TARGET_JAR=$(ls target/*.jar 2>/dev/null | grep -v '\.original$' | head -n 1)
+
     # Run the compiled code directly so Spring Boot bypasses local licensing loops
     if [ -n "$PORT_OVERRIDE" ]; then
         exec java -jar "$TARGET_JAR" --server.port="$PORT_OVERRIDE"

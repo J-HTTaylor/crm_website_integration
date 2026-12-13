@@ -5,6 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.page.AppShellConfigurator;
+import com.vaadin.flow.component.page.Viewport;
 import com.vaadin.flow.theme.aura.Aura;
 import com.vaadin.flow.server.PWA;
 
@@ -19,6 +20,7 @@ import com.vaadin.flow.server.PWA;
 @PWA(name = "Project Base for Vaadin with Spring", shortName = "Project Base")
 @StyleSheet(Aura.STYLESHEET)
 @StyleSheet("styles.css")
+@Viewport("width=device-width, initial-scale=1.0, viewport-fit=cover")
 public class Application implements AppShellConfigurator {
 
     public static void main(String[] args) {

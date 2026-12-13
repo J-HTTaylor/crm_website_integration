@@ -47,14 +47,14 @@ public class CentreView extends VerticalLayout {
     public CentreView(databaseCommands dbcommands) {
 
         this.dbCommands = dbcommands;
-        setSizeFull();
+        setWidthFull();
         setAlignItems(Alignment.CENTER);
         setJustifyContentMode(JustifyContentMode.CENTER);
 
         HorizontalLayout centreMain = new HorizontalLayout();
         
         centreMain.setWidthFull();
-        centreMain.setHeight("80%");
+        centreMain.getStyle().set("min-height", "75vh");
         centreMain.setAlignItems(Alignment.CENTER);
         centreMain.setSpacing(true);
         centreMain.addClassName("centreView");
@@ -96,15 +96,8 @@ public class CentreView extends VerticalLayout {
         result.setSpacing(true);
         result.setFlexGrow(0, nearestLocation);
         
-        nearestLocation.setHeightFull();;
-        nearestLocation.getStyle().set("display", "flex");
-        nearestLocation.getStyle().set("flex-direction", "column");
-        nearestLocation.getStyle().set("flex-shrink", "0");
-        nearestLocation.getStyle().set("flex-grow", "0");
-        nearestLocation.getStyle().set("box-sizing", "border-box");
-        nearestLocation.getStyle().set("overflow", "hidden");
+        nearestLocation.getStyle().set("display", "flex").set("flex-direction", "column").set("flex-shrink", "0").set("flex-grow", "0").set("box-sizing", "border-box").set("overflow", "visible");
         nearestLocation.setWidth("60%");
-        nearestLocation.setHeightFull();;
 
         // Action Button
 
@@ -259,27 +252,22 @@ public class CentreView extends VerticalLayout {
         VerticalLayout basiContact = new VerticalLayout(nameAndBadgesRow, locationSpec);
         basiContact.setSpacing(false);
         basiContact.setPadding(true);
-        basiContact.getStyle().set("margin-right", "2rem");
+        basiContact.getStyle().set("margin-right", "1.5rem");
         basiContact.setWidth("50%");
-        basiContact.setHeightFull();
 
         VerticalLayout advancedContact = new VerticalLayout(contactSpec, mapDirButton);
         advancedContact.setSpacing(false);
         advancedContact.setPadding(false);
         advancedContact.setWidth("50%");
-        advancedContact.getStyle().set("margin-top", "3rem");
-        advancedContact.setHeightFull();
-        advancedContact.getStyle().set("margin-right", "2rem");
-        advancedContact.getStyle().set("overflow", "hidden");
+        advancedContact.getStyle().set("margin-top", "1rem").set("margin-right", "2rem").set("overflow", "visible");
 
         HorizontalLayout bottomContent = new HorizontalLayout(basiContact, advancedContact);
         bottomContent.setWidthFull();
-        bottomContent.setHeightFull();
         bottomContent.setSpacing(false);
-        bottomContent.setAlignItems(Alignment.CENTER);
+        bottomContent.setAlignItems(Alignment.START);
         bottomContent.getStyle().set("box-sizing", "border-box");
-        bottomContent.getStyle().set("flex-grow", "1");
         bottomContent.setFlexGrow(1, basiContact, advancedContact);
+
 
         nearestLocation.removeAll();
         nearestLocation.add(imageContainer, bottomContent);
@@ -294,7 +282,7 @@ public class CentreView extends VerticalLayout {
     public Card updateCard(List<String> cardinfo){
         Card updatedCard = new Card();
         updatedCard.setWidth("60%");
-        updatedCard.setHeightFull();
+        updatedCard.getStyle().set("display", "flex").set("flex-direction", "column").set("box-sizing", "border-box").set("overflow", "visible");
         
         //sets base image
         Image defaultImage = new Image("images/velorimlogo.webp", "Velorim Logo");
@@ -351,7 +339,6 @@ public class CentreView extends VerticalLayout {
         if(cardinfo.get(6).contains("Li-ion Battery")){
             Badge lionBadge = new Badge("Batteries");
             lionBadge.addThemeVariants(BadgeVariant.SUCCESS);
-            acceptedItems.add(lionBadge);
             lionBadge.getStyle().set("margin", "0.1rem");
             acceptedItems.add(lionBadge);
         }
@@ -393,24 +380,18 @@ public class CentreView extends VerticalLayout {
         basiContact.setPadding(true);
         basiContact.getStyle().set("margin-right", "2rem");
         basiContact.setWidth("50%");
-        basiContact.setHeightFull();
 
         VerticalLayout advancedContact = new VerticalLayout(contactSpec, mapDirButton);
         advancedContact.setSpacing(false);
         advancedContact.setPadding(false);
         advancedContact.setWidth("50%");
-        advancedContact.getStyle().set("margin-top", "3rem");
-        advancedContact.setHeightFull();
-        advancedContact.getStyle().set("margin-right", "2rem");
-        advancedContact.getStyle().set("overflow", "hidden");
+        advancedContact.getStyle().set("margin-top", "1rem").set("margin-right", "2rem").set("overflow", "visible");
 
         HorizontalLayout bottomContent = new HorizontalLayout(basiContact, advancedContact);
         bottomContent.setWidthFull();
-        bottomContent.setHeightFull();
         bottomContent.setSpacing(false);
-        bottomContent.setAlignItems(Alignment.CENTER);
+        bottomContent.setAlignItems(Alignment.START);
         bottomContent.getStyle().set("box-sizing", "border-box");
-        bottomContent.getStyle().set("flex-grow", "0");
         bottomContent.setFlexGrow(1, basiContact, advancedContact);
 
         updatedCard.add(imageContainer, bottomContent);
@@ -470,7 +451,7 @@ public class CentreView extends VerticalLayout {
                 return "";
         }
     }
-   
+    
     public List<Integer> refine(String searchPeram, List<Integer> checkAgainst){
         if(searchPeram.equals("All Materials")){
             return checkAgainst;

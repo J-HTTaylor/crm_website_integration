@@ -18,12 +18,12 @@ To get the test to run, run the files on a different port or run it in develomen
 ```
 ./start.sh            start the app on http://localhost:8080
 ./start.sh --port 4000  listen somewhere other than port 8080
-./start.sh --help     show this message
-./start.sh --dev    switches the production mode to dev mode
-./start.sh --test switches to a test run
+./start.sh --help | --h    show this message
+./start.sh --dev  | --d  switches the production mode to dev mode
+./start.sh --test | --tswitches to a test run
 ```
 
 ```
-./start.sh
+./start.sh --test | --t
 ```
 will only run the test file and will not keep the server running after it has completed
